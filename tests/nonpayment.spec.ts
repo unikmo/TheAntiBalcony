@@ -93,9 +93,8 @@ test("paid upgrade fails gracefully when Stripe is not configured", async ({ pag
   await expect(page.getByText(/Paid checkout is not configured yet/i)).toBeVisible();
 });
 
-test("launch directory is reachable from the homepage", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Explore all launches/i }).click();
+test("legacy launch directory is retained without promoting it on the corporate homepage", async ({ page }) => {
+  await page.goto("/launches");
   await expect(page).toHaveURL(/\/launches$/);
   await expect(page.getByRole("heading", { name: /Explore launches/i })).toBeVisible();
 });
@@ -104,7 +103,8 @@ test("mobile hero keeps the core action visible", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: /Your launch deserves a public record/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ring the bell for UNIKMO/i })).toBeVisible();
-  await expect(page.locator(".bell-demo-visual")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your company. On the biggest stage./i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Plan your Times Square moment/i })).toBeVisible();
+  await expect(page.locator(".bm figure img")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
