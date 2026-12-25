@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import worker from './public-worker.mjs';
+const fetch=async(path,method='GET')=>worker.fetch(new Request('https://thepopmoment.com'+path,{method}));
+const home=await fetch('/');const html=await home.text();assert.equal(home.status,200);assert.match(html,/Your company\./);assert.match(html,/Company milestones/);assert.match(html,/Request a commercial quote/);assert.match(html,/mailto:hello@thepopmoment.com/);assert.doesNotMatch(html,/safari|wildlife|birthday|wedding/i);
+for(const path of ['/imprint','/privacy','/terms','/robots.txt','/sitemap.xml','/api/health','/company-billboard-example.webp']) assert.equal((await fetch(path)).status,200,path);
+assert.equal((await fetch('/book')).headers.get('Location'),'/#enquire');assert.equal((await fetch('/operator')).status,404);assert.equal((await fetch('/api/checkout','POST')).status,405);assert.equal((await fetch('/','HEAD')).status,200);assert.equal((await (await fetch('/api/health')).json()).bookingReady,false);assert.equal((await fetch('/')).headers.get('Cache-Control'),'no-store');console.log('PASS corporate homepage, enquiry, image, legal routes, sitemap, health, no checkout, legacy redirects and negative route tests');

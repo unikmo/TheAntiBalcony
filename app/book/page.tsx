@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { MomentBookingForm } from "@/components/MomentBookingForm";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default async function BookPage({
   searchParams: Promise<{ package?: string; occasion?: string; checkout?: string; order_ref?: string }>;
 }) {
   const params = await searchParams;
+  if (params.checkout !== "reserved" && params.checkout !== "cancelled") redirect("/#enquire");
   const initialTier: Tier = params.package === "video" ? "video" : "snapshot";
 
   return (
