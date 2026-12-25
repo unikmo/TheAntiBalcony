@@ -14,10 +14,15 @@ test("corporate homepage loads and quote journey works without checkout", async 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Your company. On the biggest stage./i })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Company milestones" })).toBeVisible();
-  await page.getByRole("link", { name: "Plan your Times Square moment" }).click();
+  await page.getByRole("link", { name: "See your brand in Times Square" }).click();
   await expect(page).toHaveURL(/#enquire$/);
-  await expect(page.getByRole("link", { name: /Request a commercial quote/ })).toHaveAttribute("href", /mailto:hello@thepopmoment.com/);
+  await expect(page.getByRole("link", { name: /Get a free mockup/ })).toHaveAttribute("href", /mailto:hello@thepopmoment.com/);
   await expect(page.getByText(/Exact screen, inventory and run time/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Launch Moment" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Signature Moment" })).toBeVisible();
+  await expect(page.getByText("$1,290", { exact:true })).toBeVisible();
+  await expect(page.getByText("$1,990", { exact:true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Check date availability/ })).toHaveCount(2);
   expect(errors).toEqual([]);
 });
 
@@ -114,7 +119,7 @@ test("mobile hero keeps the core action visible", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: /Your company. On the biggest stage./i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Plan your Times Square moment/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /See your brand in Times Square/i })).toBeVisible();
   await expect(page.locator(".bm figure img")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });

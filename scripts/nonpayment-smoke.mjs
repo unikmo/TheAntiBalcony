@@ -89,7 +89,9 @@ try {
   const homepage = await (await get("/")).text();
   assert.match(homepage, /Your company\./i);
   assert.match(homepage, /Company milestones/i);
-  assert.match(homepage, /Request a commercial quote/i);
+  assert.match(homepage, /Get a free mockup/i);
+  assert.match(homepage, /\$1,290/);
+  assert.match(homepage, /\$1,990/);
   assert.match(homepage, /mailto:hello@thepopmoment.com/i);
   const bookingRedirect = await get("/book", 307);
   assert.equal(bookingRedirect.headers.get("location"), "/#enquire");
