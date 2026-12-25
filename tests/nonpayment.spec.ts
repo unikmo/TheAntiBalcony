@@ -43,6 +43,10 @@ test("complete Ring form submits every SEO field and returns indexable true", as
     expect(browserPayload[field], `browser form must submit ${field}`).toBeTruthy();
   }
 
+  const legalConsent = page.locator('input[name="legalConsent"]');
+  await expect(legalConsent).toHaveAttribute("required", "");
+  await legalConsent.check();
+
   const responsePromise = page.waitForResponse((response) =>
     response.url().endsWith("/api/rings") && response.request().method() === "POST",
   );
@@ -71,6 +75,10 @@ test("thin Ring stays noindex in the customer success state", async ({ page }) =
   await page.goto("/launch");
   await page.getByLabel("STARTUP NAME").fill("Thin Browser Ring");
 
+  const legalConsent = page.locator('input[name="legalConsent"]');
+  await expect(legalConsent).toHaveAttribute("required", "");
+  await legalConsent.check();
+
   const responsePromise = page.waitForResponse((response) =>
     response.url().endsWith("/api/rings") && response.request().method() === "POST",
   );
@@ -84,10 +92,12 @@ test("thin Ring stays noindex in the customer success state", async ({ page }) =
 test("paid upgrade fails gracefully when Stripe is not configured", async ({ page }) => {
   await page.goto("/launch");
   await page.getByLabel("STARTUP NAME").fill("No Stripe Browser Test");
+  await page.locator('input[name="legalConsent"]').check();
   await page.getByRole("button", { name: /Ring in your startup/i }).click();
   await expect(page.getByText("YOUR RING EXISTS")).toBeVisible();
 
   await page.getByLabel("Email for launch package delivery").fill("founder@example.com");
+  await page.getByRole("checkbox", { name: /I accept the Terms and acknowledge the Privacy Notice/i }).check();
   const proofButton = page.locator(".upgrade-inline button").filter({ hasText: "THE PROOF" });
   await proofButton.click();
   await expect(page.getByText(/Paid checkout is not configured yet/i)).toBeVisible();
