@@ -80,14 +80,19 @@ try {
   assert.equal(health.supabase, false);
   assert.equal(health.database, false);
   assert.equal(health.stripe, false);
-  assert.equal(health.fulfillment, false);
-  assert.equal(health.proof, false);
+  assert.equal(health.fulfillmentAutomationReady, false);
+  assert.equal(health.legacyOperations, false);
+  assert.equal(health.bookingReady, false);
+  assert.equal(health.proofReady, false);
   assert.equal(health.social, false);
 
   const homepage = await (await get("/")).text();
-  assert.match(homepage, /Launch your/i);
-  assert.match(homepage, /The Anti-Balcony/i);
-  assert.match(homepage, /public startup-launch platform/i);
+  assert.match(homepage, /Your company\./i);
+  assert.match(homepage, /Company milestones/i);
+  assert.match(homepage, /Request a commercial quote/i);
+  assert.match(homepage, /mailto:hello@thepopmoment.com/i);
+  const bookingRedirect = await get("/book", 307);
+  assert.equal(bookingRedirect.headers.get("location"), "/#enquire");
 
   const launchPage = await (await get("/launch")).text();
   assert.match(launchPage, /RING IN YOUR STARTUP/i);

@@ -28,12 +28,12 @@ const terminal = VT323({ weight: "400", subsets: ["latin"], variable: "--font-te
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://thepopmoment.com"),
-  title: { default: "Celebrate It. Show It. Keep It. | The Pop Moment", template: "%s | The Pop Moment" },
-  description: "Celebrate a proposal, birthday, wedding, milestone or launch in Times Square, then keep verified proof of the moment after the screen goes dark.",
+  title: { default: "Your company. On the biggest stage. | The Pop Moment", template: "%s | The Pop Moment" },
+  description: "Put company launches, milestones and major announcements on eligible Times Square billboards, with display proof and optional capture.",
   applicationName: "The Pop Moment",
-  keywords: ["Times Square billboard", "Times Square proposal", "Times Square birthday", "Times Square wedding", "Times Square message", "Times Square moment"],
-  openGraph: { title: "Celebrate it. Show it. Keep it. | The Pop Moment", description: "Your moment in Times Square, with proof you can keep.", type: "website", siteName: "The Pop Moment" },
-  twitter: { card: "summary_large_image", title: "Celebrate it. Show it. Keep it. | The Pop Moment", description: "Your moment in Times Square, with proof you can keep." },
+  keywords: ["Times Square billboard", "Times Square company launch", "Times Square commercial billboard", "company milestones", "product launch", "Times Square moment"],
+  openGraph: { title: "Your company. On the biggest stage. | The Pop Moment", description: "Company launches and milestones in Times Square, with display proof.", type: "website", siteName: "The Pop Moment" },
+  twitter: { card: "summary_large_image", title: "Your company. On the biggest stage. | The Pop Moment", description: "Company launches and milestones in Times Square, with display proof." },
 };
 
 export const viewport: Viewport = { themeColor: "#f7f2e8", colorScheme: "light dark" };

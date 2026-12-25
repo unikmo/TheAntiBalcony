@@ -9,67 +9,17 @@ function captureRuntimeErrors(page: Page) {
   return errors;
 }
 
-test("homepage loads cleanly and explains the category", async ({ page }) => {
+test("corporate homepage loads and quote journey works without checkout", async ({ page }) => {
   const errors = captureRuntimeErrors(page);
   await page.goto("/");
-
-  await expect(page.getByRole("heading", { name: /Your launch deserves a public record/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Show UNIKMO founder launch example/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ring the bell for UNIKMO/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Play the UNIKMO Nasdaq Tower display for 15 seconds/i })).toBeVisible();
-
+  await expect(page.getByRole("heading", { name: /Your company. On the biggest stage./i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Company milestones" })).toBeVisible();
+  await page.getByRole("link", { name: "Plan your Times Square moment" }).click();
+  await expect(page).toHaveURL(/#enquire$/);
+  await expect(page.getByRole("link", { name: /Request a commercial quote/ })).toHaveAttribute("href", /mailto:hello@thepopmoment.com/);
+  await expect(page.getByText(/Exact screen, inventory and run time/)).toBeVisible();
   expect(errors).toEqual([]);
 });
-
-test("bell demonstration reveals what a public record means without ordering", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /Ring the bell for UNIKMO/i }).click();
-  await expect(page.locator(".bell-demo-visual")).toHaveClass(/is-ringing/);
-  await expect(page.locator(".bell-demo-visual > img")).toHaveCSS("animation-duration", "0.24s");
-  await expect(page.locator(".bell-demo-visual > img")).toHaveCSS("animation-iteration-count", "35");
-  await expect(page.locator(".public-record-demo")).toHaveCount(0);
-  await expect(page.locator(".public-record-demo")).toBeVisible({ timeout: 10000 });
-  await expect(page.locator(".public-record-demo")).toContainText("UNIKMO.COM");
-  await expect(page.getByText(/UNIKMO now has a dated public launch record/i)).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
-});
-
-test("Nasdaq Tower tile switches from its animated UNIKMO screen to a minimal proof demonstration", async ({ page }) => {
-  await page.goto("/");
-  const tile = page.locator(".times-square-moment");
-  await expect(tile.locator(".times-square-idle")).toBeVisible();
-  await tile.getByRole("button", { name: /Play the UNIKMO Nasdaq Tower display for 15 seconds/i }).click();
-  await expect(tile.locator(".proof-metadata")).toHaveCount(0);
-  await expect(tile.locator(".display-timer")).toHaveCount(0);
-  await expect(tile.locator(".times-square-proof")).toHaveCSS("opacity", "1");
-  await expect(tile.locator("a")).toHaveCount(0);
-});
-
-test("free package enters the base launch flow", async ({ page }) => {
-  await page.goto("/");
-  const freeCard = page.locator("#packages article", {
-    has: page.getByRole("heading", { name: "THE RING", exact: true }),
-  });
-  await freeCard.getByRole("button", { name: /Create your Ring/i }).click();
-  await expect(page).toHaveURL(/\/launch$/);
-});
-
-for (const item of [
-  { name: "THE PROOF", tier: "snapshot" },
-  { name: "THE CLIP", tier: "video" },
-  { name: "THE MOMENT", tier: "takeover" },
-  { name: "THE LEGEND", tier: "vip" },
-]) {
-  test(`${item.name} package preserves ${item.tier} tier`, async ({ page }) => {
-    await page.goto("/");
-    const card = page.locator("#packages article", {
-      has: page.getByRole("heading", { name: item.name, exact: true }),
-    });
-    await expect(card).toBeVisible();
-    await card.getByRole("button", { name: /Start your launch/i }).click();
-    await expect(page).toHaveURL(new RegExp(`/launch\\?tier=${item.tier}$`));
-  });
-}
 
 test("complete Ring form submits every SEO field and returns indexable true", async ({ page }) => {
   const errors = captureRuntimeErrors(page);
@@ -92,6 +42,10 @@ test("complete Ring form submits every SEO field and returns indexable true", as
   for (const field of ["startupName", "category", "website", "socialUrl", "whatItDoes", "intendedCustomer", "founder", "imageUrl", "problem", "story"]) {
     expect(browserPayload[field], `browser form must submit ${field}`).toBeTruthy();
   }
+
+  const legalConsent = page.locator('input[name="legalConsent"]');
+  await expect(legalConsent).toHaveAttribute("required", "");
+  await legalConsent.check();
 
   const responsePromise = page.waitForResponse((response) =>
     response.url().endsWith("/api/rings") && response.request().method() === "POST",
@@ -121,6 +75,10 @@ test("thin Ring stays noindex in the customer success state", async ({ page }) =
   await page.goto("/launch");
   await page.getByLabel("STARTUP NAME").fill("Thin Browser Ring");
 
+  const legalConsent = page.locator('input[name="legalConsent"]');
+  await expect(legalConsent).toHaveAttribute("required", "");
+  await legalConsent.check();
+
   const responsePromise = page.waitForResponse((response) =>
     response.url().endsWith("/api/rings") && response.request().method() === "POST",
   );
@@ -134,18 +92,19 @@ test("thin Ring stays noindex in the customer success state", async ({ page }) =
 test("paid upgrade fails gracefully when Stripe is not configured", async ({ page }) => {
   await page.goto("/launch");
   await page.getByLabel("STARTUP NAME").fill("No Stripe Browser Test");
+  await page.locator('input[name="legalConsent"]').check();
   await page.getByRole("button", { name: /Ring in your startup/i }).click();
   await expect(page.getByText("YOUR RING EXISTS")).toBeVisible();
 
   await page.getByLabel("Email for launch package delivery").fill("founder@example.com");
+  await page.getByRole("checkbox", { name: /I accept the Terms and acknowledge the Privacy Notice/i }).check();
   const proofButton = page.locator(".upgrade-inline button").filter({ hasText: "THE PROOF" });
   await proofButton.click();
   await expect(page.getByText(/Paid checkout is not configured yet/i)).toBeVisible();
 });
 
-test("launch directory is reachable from the homepage", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Explore all launches/i }).click();
+test("legacy launch directory is retained without promoting it on the corporate homepage", async ({ page }) => {
+  await page.goto("/launches");
   await expect(page).toHaveURL(/\/launches$/);
   await expect(page.getByRole("heading", { name: /Explore launches/i })).toBeVisible();
 });
@@ -154,7 +113,8 @@ test("mobile hero keeps the core action visible", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: /Your launch deserves a public record/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ring the bell for UNIKMO/i })).toBeVisible();
-  await expect(page.locator(".bell-demo-visual")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your company. On the biggest stage./i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Plan your Times Square moment/i })).toBeVisible();
+  await expect(page.locator(".bm figure img")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
